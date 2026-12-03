@@ -95,8 +95,30 @@ Résultat observé sur 12 requêtes : 9 vers 8087 et 3 vers 8097 (pas d'alternan
 Arrêter air-quality-service puis appeler `http://localhost:8080/api/air-quality/hello` :
 la Gateway répond 503 avec `"Service Qualite de l'air temporairement indisponible"`.
 
-## Captures à ajouter (rendu)
-- Dashboard Eureka avec 2 instances AIR-QUALITY-SERVICE
-- `/actuator/health` en UP puis DOWN, et l'instance DOWN dans Eureka
-- Portail Swagger unifié de la Gateway
-- Logs de la Gateway (Round Robin puis Random)
+## Captures (tests réalisés)
+
+**TP Eureka — 2 instances AIR-QUALITY-SERVICE (8087 et 8097) + API-GATEWAY**
+![Eureka 2 instances](captures/01-eureka-2-instances.png)
+
+**TP Actuator — /actuator/health (UP) avec le HealthIndicator `airQuality`**
+![Health UP](captures/02-actuator-health-up.png)
+
+**TP Actuator — /actuator/info**
+![Info](captures/03-actuator-info.png)
+
+**TP Actuator — panne simulée : /actuator/health passe DOWN (HTTP 503)**
+![Health DOWN](captures/05-actuator-health-down.png)
+
+**TP Actuator — l'instance 8087 passe DOWN dans Eureka, 8097 reste UP**
+![Eureka DOWN](captures/06-eureka-instance-down.png)
+> Le bandeau rouge « EMERGENCY » est le mode d'auto-protection d'Eureka : normal en local avec peu d'instances.
+
+Quand 8087 est DOWN, la Gateway n'envoie plus les requêtes qu'à 8097
+(voir [07-gateway-evite-instance-down.txt](captures/07-gateway-evite-instance-down.txt)) :
+une instance malade n'est plus proposée aux autres services.
+
+**TP Gateway — load balancing Random (20 requêtes)** : ordre irrégulier, 11 vers 8087 et 9 vers 8097
+(voir [04-load-balancing-random.txt](captures/04-load-balancing-random.txt)).
+
+**TP Gateway — portail Swagger unifié via la Gateway**
+![Swagger Gateway](captures/08-swagger-unifie-gateway.png)
