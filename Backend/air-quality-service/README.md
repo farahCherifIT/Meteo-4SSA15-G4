@@ -25,10 +25,11 @@ cd Backend/api-gateway          && mvnw spring-boot:run
 > variable `GATEWAY_PORT=8085`.
 
 
-## CRUD (comme Candidat dans le TP : Spring Boot + JPA + H2)
-Couches : `entity` → `repository` (JpaRepository) → `service` → `controller`. Base **H2 en mémoire**
-(`jdbc:h2:mem:airqualitydb`, console : http://localhost:8087/h2-console) ; quelques données sont
-insérées au démarrage (`DataInitializer`). Chaque instance a sa propre base, comme Candidat dans le TP.
+## CRUD (comme Job dans le TP : Spring Boot + JPA + MySQL)
+Couches : `entity` → `repository` (JpaRepository) → `service` → `controller`. Base **MySQL** (XAMPP,
+`jdbc:mysql://localhost:3306/airqualitydb`, utilisateur `root` sans mot de passe). La base est créée
+automatiquement au premier démarrage ; quelques données sont insérées si les tables sont vides
+(`DataInitializer`). **Démarrer MySQL dans XAMPP avant le service.**
 
 | CRUD | Entité | URL |
 |------|--------|-----|
@@ -45,7 +46,7 @@ Le chemin commence par `/api/air-quality/`, donc la route de la Gateway le couvr
 ## TP 1 — Eureka
 - Dépendance `spring-cloud-starter-netflix-eureka-client` dans `pom.xml`.
 - `@EnableDiscoveryClient` sur `AirQualityServiceApplication`.
-- `application.yml` : `spring.application.name=air-quality-service`, `eureka.client.service-url.defaultZone=http://localhost:8761/eureka`.
+- `application.properties` : `spring.application.name=air-quality-service`, `eureka.client.service-url.defaultZone=http://localhost:8761/eureka`.
 - Endpoint hello : `GET http://localhost:8087/api/air-quality/hello` (renvoie aussi le port de l'instance).
 
 **Plusieurs instances** (2e instance sur 8097) :
