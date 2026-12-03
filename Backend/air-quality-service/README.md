@@ -24,6 +24,22 @@ cd Backend/api-gateway          && mvnw spring-boot:run
 > Si le port 8080 est déjà pris (par exemple par Oracle XE), lancer la Gateway avec la
 > variable `GATEWAY_PORT=8085`.
 
+
+## CRUD (comme Candidat dans le TP : Spring Boot + JPA + H2)
+Couches : `entity` → `repository` (JpaRepository) → `service` → `controller`. Base **H2 en mémoire**
+(`jdbc:h2:mem:airqualitydb`, console : http://localhost:8087/h2-console) ; quelques données sont
+insérées au démarrage (`DataInitializer`). Chaque instance a sa propre base, comme Candidat dans le TP.
+
+| CRUD | Entité | URL |
+|------|--------|-----|
+| 1 | `AirQualityMeasurement` (ville, AQI, PM2.5, PM10, NO2, O3, niveau calculé) | `/api/air-quality/measurements` |
+| 2 | `Pollutant` (code, nom, unité, seuil d'alerte) | `/api/air-quality/pollutants` |
+
+`GET` (liste), `GET /{id}`, `POST` (201), `PUT /{id}`, `DELETE /{id}` (204) ; 404 si l'id n'existe pas,
+400 si les champs obligatoires sont vides. En plus : `GET /measurements/city/{city}`.
+Le chemin commence par `/api/air-quality/`, donc la route de la Gateway le couvre déjà :
+`http://localhost:8080/api/air-quality/measurements`.
+
 ---
 
 ## TP 1 — Eureka

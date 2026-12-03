@@ -4,29 +4,332 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "gateway", "value": "http://localhost:8080" },
-    { "key": "service", "value": "http://localhost:8087" }
+    {
+      "key": "gateway",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "service",
+      "value": "http://localhost:8087"
+    }
   ],
   "item": [
     {
       "name": "Hello via Gateway",
-      "request": { "method": "GET", "url": "{{gateway}}/api/air-quality/hello" },
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('Status 200', () => pm.response.to.have.status(200));",
-        "pm.test('Service AIR-QUALITY', () => pm.expect(pm.response.json().service).to.eql('AIR-QUALITY-SERVICE'));"
-      ] } }]
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/air-quality/hello"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Service AIR-QUALITY', () => pm.expect(pm.response.json().service).to.eql('AIR-QUALITY-SERVICE'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Mesures - GET all",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/air-quality/measurements"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Mesures - GET by id",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/air-quality/measurements/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Mesures - GET by city",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/air-quality/measurements/city/Tunis"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Mesures - POST",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{gateway}}/api/air-quality/measurements",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"city\": \"Sousse\",\n  \"aqi\": 160,\n  \"pm25\": 55,\n  \"pm10\": 95,\n  \"no2\": 60,\n  \"o3\": 80\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Mesures - PUT",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{gateway}}/api/air-quality/measurements/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"city\": \"Tunis\",\n  \"aqi\": 45,\n  \"pm25\": 10,\n  \"pm10\": 20,\n  \"no2\": 15,\n  \"o3\": 50\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Mesures - DELETE",
+      "request": {
+        "method": "DELETE",
+        "url": "{{gateway}}/api/air-quality/measurements/3"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Polluants - GET all",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/air-quality/pollutants"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Polluants - GET by id",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/air-quality/pollutants/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Polluants - POST",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{gateway}}/api/air-quality/pollutants",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"SO2\",\n  \"name\": \"Dioxyde de soufre\",\n  \"unit\": \"ug/m3\",\n  \"alertThreshold\": 125,\n  \"description\": \"Industrie\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Polluants - PUT",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{gateway}}/api/air-quality/pollutants/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"PM2.5\",\n  \"name\": \"Particules fines\",\n  \"unit\": \"ug/m3\",\n  \"alertThreshold\": 15,\n  \"description\": \"Seuil OMS 2021\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Polluants - DELETE",
+      "request": {
+        "method": "DELETE",
+        "url": "{{gateway}}/api/air-quality/pollutants/4"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "OpenAPI via Gateway",
-      "request": { "method": "GET", "url": "{{gateway}}/air-quality/v3/api-docs" },
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('Status 200', () => pm.response.to.have.status(200));"
-      ] } }]
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/air-quality/v3/api-docs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     },
-    { "name": "Actuator health", "request": { "method": "GET", "url": "{{service}}/actuator/health" } },
-    { "name": "Actuator info", "request": { "method": "GET", "url": "{{service}}/actuator/info" } },
-    { "name": "Actuator metrics http.server.requests", "request": { "method": "GET", "url": "{{service}}/actuator/metrics/http.server.requests" } },
-    { "name": "Simuler panne (DOWN)", "request": { "method": "POST", "url": "{{service}}/api/air-quality/health-demo/down" } },
-    { "name": "Retablir (UP)", "request": { "method": "POST", "url": "{{service}}/api/air-quality/health-demo/up" } }
+    {
+      "name": "Actuator health",
+      "request": {
+        "method": "GET",
+        "url": "{{service}}/actuator/health"
+      }
+    },
+    {
+      "name": "Actuator info",
+      "request": {
+        "method": "GET",
+        "url": "{{service}}/actuator/info"
+      }
+    },
+    {
+      "name": "Actuator metrics http.server.requests",
+      "request": {
+        "method": "GET",
+        "url": "{{service}}/actuator/metrics/http.server.requests"
+      }
+    },
+    {
+      "name": "Simuler panne (DOWN)",
+      "request": {
+        "method": "POST",
+        "url": "{{service}}/api/air-quality/health-demo/down"
+      }
+    },
+    {
+      "name": "Retablir (UP)",
+      "request": {
+        "method": "POST",
+        "url": "{{service}}/api/air-quality/health-demo/up"
+      }
+    }
   ]
 }
