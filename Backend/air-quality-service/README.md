@@ -5,24 +5,28 @@ Auteur : **Akrem Zaied** — équipe **4SSA15-G4** (projet Gestion Météo)
 Ce dossier applique les 3 ateliers au microservice Qualité de l'air :
 1. Implémentation Eureka server (Partie 1)
 2. Observabilité avec Spring Boot Actuator (Partie 2)
-3. Implémentation API Gateway (projet `Backend/api-gateway`)
+3. Implémentation API Gateway
+
+Le service utilise l'**Eureka** et la **Gateway communs de l'équipe** (`Backend/eureka` et `Backend/Gateway`).
 
 | Composant           | Port | Nom dans Eureka     |
 |---------------------|------|---------------------|
-| eureka-server       | 8761 | —                   |
+| eureka (équipe)     | 8761 | — (login `admin` / `admin123`) |
+| Gateway (équipe)    | 8085 | GATEWAY             |
 | air-quality-service | 8087 | AIR-QUALITY-SERVICE |
-| api-gateway         | 8080 | API-GATEWAY         |
+| MySQL (XAMPP)       | 3306 | —                   |
 
-Versions : Spring Boot 3.5.6, Spring Cloud 2025.0.0, Java 17.
+Versions : Spring Boot 4.1.2, Spring Cloud 2025.1.3, springdoc 3.1.1, Java 17.
 
 ## Ordre de démarrage
 ```
-cd Backend/eureka-server        && mvnw spring-boot:run
+XAMPP : Start MySQL
+cd Backend/eureka               && mvnw spring-boot:run
 cd Backend/air-quality-service  && mvnw spring-boot:run
-cd Backend/api-gateway          && mvnw spring-boot:run
+cd Backend/Gateway              && mvnw spring-boot:run
 ```
-> Si le port 8080 est déjà pris (par exemple par Oracle XE), lancer la Gateway avec la
-> variable `GATEWAY_PORT=8085`.
+Infos pour la route de la Gateway : nom `air-quality-service`, port `8087`,
+chemin `/api/air-quality/**`, Swagger `/api/air-quality/v3/api-docs`.
 
 
 ## CRUD (comme Job dans le TP : Spring Boot + JPA + MySQL)
@@ -39,14 +43,14 @@ automatiquement au premier démarrage ; quelques données sont insérées si les
 `GET` (liste), `GET /{id}`, `POST` (201), `PUT /{id}`, `DELETE /{id}` (204) ; 404 si l'id n'existe pas,
 400 si les champs obligatoires sont vides. En plus : `GET /measurements/city/{city}`.
 Le chemin commence par `/api/air-quality/`, donc la route de la Gateway le couvre déjà :
-`http://localhost:8080/api/air-quality/measurements`.
+`http://localhost:8085/api/air-quality/measurements`.
 
 ---
 
 ## TP 1 — Eureka
 - Dépendance `spring-cloud-starter-netflix-eureka-client` dans `pom.xml`.
 - `@EnableDiscoveryClient` sur `AirQualityServiceApplication`.
-- `application.properties` : `spring.application.name=air-quality-service`, `eureka.client.service-url.defaultZone=http://localhost:8761/eureka`.
+- `application.properties` : `spring.application.name=air-quality-service`, `eureka.client.service-url.defaultZone=http://admin:admin123@localhost:8761/eureka` (Eureka sécurisé).
 - Endpoint hello : `GET http://localhost:8087/api/air-quality/hello` (renvoie aussi le port de l'instance).
 
 **Plusieurs instances** (2e instance sur 8097) :
@@ -84,7 +88,10 @@ Content-Type: application/json
 {"configuredLevel": "DEBUG"}
 ```
 
-## TP 3 — API Gateway (`Backend/api-gateway`)
+## TP 3 — API Gateway
+> Ce TP a d'abord été réalisé dans une Gateway personnelle (`Backend/api-gateway`, retirée depuis) :
+> l'équipe utilise maintenant une seule Gateway commune, `Backend/Gateway` (port 8085).
+> Les résultats et captures ci-dessous viennent de ces tests.
 - Partie 1 : starters Gateway + Eureka Discovery Client, `@EnableDiscoveryClient`.
 - Partie 2 (statique) : exemple `RouteLocator` vers `http://localhost:8087` (en commentaire dans `ApiGatewayApplication`).
 - Partie 3 (dynamique) : route `Path=/api/air-quality/**` → `lb://air-quality-service` dans `application.yml`.
@@ -104,13 +111,13 @@ Résultat observé sur 12 requêtes : 9 vers 8087 et 3 vers 8097 (pas d'alternan
 
 **Partie 4 — Swagger / Postman :**
 - Swagger du service : http://localhost:8087/swagger-ui.html
-- Portail unifié via la Gateway : http://localhost:8080/swagger-ui.html
+- Portail unifié via la Gateway de l'équipe : http://localhost:8085/swagger-ui.html
 - Collection Postman : `postman/Atelier_API_Gateway_AirQuality.postman_collection.json`
   (Postman : Import → choisir le fichier).
 
-**Bonus — Circuit Breaker :** filtre `CircuitBreaker` (`airQualityCB`) sur la route.
-Arrêter air-quality-service puis appeler `http://localhost:8080/api/air-quality/hello` :
-la Gateway répond 503 avec `"Service Qualite de l'air temporairement indisponible"`.
+**Bonus — Circuit Breaker** (testé dans la Gateway personnelle) : filtre `CircuitBreaker` (`airQualityCB`)
+sur la route. En arrêtant air-quality-service, la Gateway répondait 503 avec
+`"Service Qualite de l'air temporairement indisponible"`.
 
 ## Captures (tests réalisés)
 

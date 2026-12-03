@@ -6,7 +6,7 @@
   "variable": [
     {
       "key": "gateway",
-      "value": "http://localhost:8080"
+      "value": "http://localhost:8085"
     },
     {
       "key": "service",
@@ -283,7 +283,7 @@
       "name": "OpenAPI via Gateway",
       "request": {
         "method": "GET",
-        "url": "{{gateway}}/air-quality/v3/api-docs"
+        "url": "{{gateway}}/api/air-quality/v3/api-docs"
       },
       "event": [
         {
