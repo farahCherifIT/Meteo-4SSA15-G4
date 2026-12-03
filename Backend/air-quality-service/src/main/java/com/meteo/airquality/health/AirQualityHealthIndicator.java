@@ -6,15 +6,10 @@ import org.springframework.stereotype.Component;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * TP Actuator : HealthIndicator personnalise.
- * Il apparait dans /actuator/health sous le nom "airQuality".
- * Avec eureka.client.healthcheck.enabled=true, son statut remonte dans Eureka.
- */
+
 @Component("airQuality")
 public class AirQualityHealthIndicator implements HealthIndicator {
 
-    // Simule la source des donnees de pollution (capteurs / API externe)
     private final AtomicBoolean sourceAvailable = new AtomicBoolean(true);
 
     @Override

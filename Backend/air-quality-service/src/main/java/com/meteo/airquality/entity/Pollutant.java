@@ -4,9 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 
-/**
- * CRUD 2 : un polluant surveille (PM2.5, PM10, NO2, O3...) avec son seuil d'alerte.
- */
+
 @Entity
 @Table(name = "pollutant")
 public class Pollutant {
@@ -17,7 +15,7 @@ public class Pollutant {
 
     @NotBlank
     @Column(unique = true)
-    private String code;          // ex : PM2.5
+    private String code;
 
     @NotBlank
     private String name;          // ex : Particules fines

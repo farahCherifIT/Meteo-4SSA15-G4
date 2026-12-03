@@ -15,7 +15,6 @@ import java.util.Map;
 @Tag(name = "Air Quality", description = "Microservice Qualite de l'air")
 public class HelloController {
 
-    // Le port permet de voir quelle instance repond (load balancing via la Gateway)
     @Value("${server.port}")
     private String port;
 

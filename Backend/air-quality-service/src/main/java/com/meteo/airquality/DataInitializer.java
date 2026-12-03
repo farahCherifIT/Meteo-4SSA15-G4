@@ -7,7 +7,6 @@ import com.meteo.airquality.repository.PollutantRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-/** Quelques donnees de depart (base H2 en memoire, videe a chaque redemarrage). */
 @Component
 public class DataInitializer implements CommandLineRunner {
 

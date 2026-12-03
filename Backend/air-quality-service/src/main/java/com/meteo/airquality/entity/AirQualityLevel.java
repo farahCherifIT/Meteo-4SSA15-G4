@@ -1,6 +1,5 @@
 package com.meteo.airquality.entity;
 
-/** Niveau de qualite de l'air deduit de l'indice AQI. */
 public enum AirQualityLevel {
     BON, MOYEN, MAUVAIS_SENSIBLES, MAUVAIS, TRES_MAUVAIS, DANGEREUX;
 

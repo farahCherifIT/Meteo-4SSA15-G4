@@ -6,10 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDateTime;
 
-/**
- * CRUD 1 : une mesure de la qualite de l'air dans une ville.
- * aqi = Air Quality Index (0 = air pur, 500 = tres dangereux).
- */
+
 @Entity
 @Table(name = "air_quality_measurement")
 public class AirQualityMeasurement {

@@ -9,10 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/**
- * Demo pour le TP Actuator : simuler une panne et observer le passage UP -> DOWN
- * dans /actuator/health puis dans le dashboard Eureka (environ 30 s).
- */
+
 @RestController
 @RequestMapping("/api/air-quality/health-demo")
 @Tag(name = "Health demo", description = "Simuler une panne pour le TP Actuator")

@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 @SpringBootApplication
-@EnableDiscoveryClient   // TP Eureka : le service devient client Eureka (facultatif mais explicite)
+@EnableDiscoveryClient
 public class AirQualityServiceApplication {
 
     public static void main(String[] args) {
