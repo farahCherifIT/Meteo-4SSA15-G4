@@ -1,4 +1,4 @@
-package com.esprit.station_service;
+package tn.esprit.station_service;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
