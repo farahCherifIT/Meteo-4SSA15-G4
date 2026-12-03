@@ -1,0 +1,102 @@
+# air-quality-service — Microservice Qualité de l'air
+
+Auteur : **Akrem Zaied** — équipe **4SSA15-G4** (projet Gestion Météo)
+
+Ce dossier applique les 3 ateliers au microservice Qualité de l'air :
+1. Implémentation Eureka server (Partie 1)
+2. Observabilité avec Spring Boot Actuator (Partie 2)
+3. Implémentation API Gateway (projet `Backend/api-gateway`)
+
+| Composant           | Port | Nom dans Eureka     |
+|---------------------|------|---------------------|
+| eureka-server       | 8761 | —                   |
+| air-quality-service | 8087 | AIR-QUALITY-SERVICE |
+| api-gateway         | 8080 | API-GATEWAY         |
+
+Versions : Spring Boot 3.5.6, Spring Cloud 2025.0.0, Java 17.
+
+## Ordre de démarrage
+```
+cd Backend/eureka-server        && mvnw spring-boot:run
+cd Backend/air-quality-service  && mvnw spring-boot:run
+cd Backend/api-gateway          && mvnw spring-boot:run
+```
+> Si le port 8080 est déjà pris (par exemple par Oracle XE), lancer la Gateway avec la
+> variable `GATEWAY_PORT=8085`.
+
+---
+
+## TP 1 — Eureka
+- Dépendance `spring-cloud-starter-netflix-eureka-client` dans `pom.xml`.
+- `@EnableDiscoveryClient` sur `AirQualityServiceApplication`.
+- `application.yml` : `spring.application.name=air-quality-service`, `eureka.client.service-url.defaultZone=http://localhost:8761/eureka`.
+- Endpoint hello : `GET http://localhost:8087/api/air-quality/hello` (renvoie aussi le port de l'instance).
+
+**Plusieurs instances** (2e instance sur 8097) :
+```
+mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8097
+```
+Dans le dashboard http://localhost:8761 : `AIR-QUALITY-SERVICE` avec 2 instances (8087 et 8097).
+
+## TP 2 — Actuator
+- Dépendance `spring-boot-starter-actuator`.
+- Endpoints exposés : `health, info, metrics, loggers` ; `show-details: always`.
+- `eureka.client.healthcheck.enabled: true` : le statut de `/actuator/health` est envoyé à Eureka.
+- `info.app.*` est publié dans `/actuator/info` (le lien de l'instance dans Eureka l'ouvre).
+- **HealthIndicator personnalisé** : `health/AirQualityHealthIndicator` (composant `airQuality`).
+
+| URL | Rôle |
+|-----|------|
+| http://localhost:8087/actuator/health | santé (UP / DOWN) |
+| http://localhost:8087/actuator/info | infos du service |
+| http://localhost:8087/actuator/metrics/jvm.memory.used | une métrique |
+| http://localhost:8087/actuator/metrics/http.server.requests | nombre de requêtes HTTP (COUNT, MAX) |
+| http://localhost:8087/actuator/loggers/com.meteo | niveau de log |
+
+**Observer UP → DOWN dans Eureka :**
+```
+POST http://localhost:8087/api/air-quality/health-demo/down   -> /actuator/health = DOWN (HTTP 503)
+POST http://localhost:8087/api/air-quality/health-demo/up     -> retour à UP
+```
+Après environ 30 s, l'instance passe DOWN dans le dashboard Eureka, puis repasse UP.
+
+**Changer le niveau de log sans redémarrer :**
+```
+POST http://localhost:8087/actuator/loggers/com.meteo
+Content-Type: application/json
+{"configuredLevel": "DEBUG"}
+```
+
+## TP 3 — API Gateway (`Backend/api-gateway`)
+- Partie 1 : starters Gateway + Eureka Discovery Client, `@EnableDiscoveryClient`.
+- Partie 2 (statique) : exemple `RouteLocator` vers `http://localhost:8087` (en commentaire dans `ApiGatewayApplication`).
+- Partie 3 (dynamique) : route `Path=/api/air-quality/**` → `lb://air-quality-service` dans `application.yml`.
+  > Depuis Spring Cloud 2025.0, le préfixe est `spring.cloud.gateway.server.webflux.routes`
+  > et le starter est `spring-cloud-starter-gateway-server-webflux`.
+- Logs `DEBUG` activés pour voir quelle instance est choisie.
+
+**Question 2.b — algorithme par défaut :** **Round Robin** (`RoundRobinLoadBalancer`) :
+les requêtes alternent 8087, 8097, 8087, 8097…
+
+**Question 3 — autres algorithmes :** Round Robin, Random, Weighted, Zone preference,
+Same instance preference, Health-check, Request-based sticky session.
+**Random appliqué uniquement à air-quality-service** : `config/LoadBalancerConfig`
+(`@LoadBalancerClient(name = "air-quality-service", ...)`) + `config/RandomLoadBalancerConfig`
+(sans `@Configuration`, sinon Random s'appliquerait à tous les services).
+Résultat observé sur 12 requêtes : 9 vers 8087 et 3 vers 8097 (pas d'alternance régulière).
+
+**Partie 4 — Swagger / Postman :**
+- Swagger du service : http://localhost:8087/swagger-ui.html
+- Portail unifié via la Gateway : http://localhost:8080/swagger-ui.html
+- Collection Postman : `postman/Atelier_API_Gateway_AirQuality.postman_collection.json`
+  (Postman : Import → choisir le fichier).
+
+**Bonus — Circuit Breaker :** filtre `CircuitBreaker` (`airQualityCB`) sur la route.
+Arrêter air-quality-service puis appeler `http://localhost:8080/api/air-quality/hello` :
+la Gateway répond 503 avec `"Service Qualite de l'air temporairement indisponible"`.
+
+## Captures à ajouter (rendu)
+- Dashboard Eureka avec 2 instances AIR-QUALITY-SERVICE
+- `/actuator/health` en UP puis DOWN, et l'instance DOWN dans Eureka
+- Portail Swagger unifié de la Gateway
+- Logs de la Gateway (Round Robin puis Random)
