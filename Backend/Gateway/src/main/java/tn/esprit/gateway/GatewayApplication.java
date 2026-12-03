@@ -19,6 +19,8 @@ public class GatewayApplication {
         return builder.routes()
                 .route("Station", r -> r.path("/stations/**")
                         .uri("lb://station-service"))
+                .route("AirQuality", r -> r.path("/api/air-quality/**")
+                        .uri("lb://air-quality-service"))
                 .build();
     }
 
