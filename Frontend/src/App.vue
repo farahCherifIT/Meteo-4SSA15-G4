@@ -1,11 +1,13 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { API_URL } from './api/http.js'
 import { currentUser, isAdmin, logout } from './auth.js'
 
 const route = useRoute()
 const router = useRouter()
+const menuOpen = ref(false)
+watch(() => route.fullPath, () => { menuOpen.value = false })
 
 const adminGroups = [
   { title: 'Overview', links: [{ to: '/', label: 'Dashboard', icon: '📊' }] },
@@ -61,8 +63,13 @@ function signOut() {
 <template>
   <RouterView v-if="route.meta.public" />
   <div v-else class="layout">
-    <aside class="sidebar">
-      <div class="brand"><span class="brand-icon">⛅</span> Gestion Meteo</div>
+    <aside class="sidebar" :class="{ open: menuOpen }">
+      <div class="brand">
+        <span class="brand-icon">⛅</span> Gestion Meteo
+        <button class="burger" :title="menuOpen ? 'Close menu' : 'Open menu'" @click="menuOpen = !menuOpen">
+          {{ menuOpen ? '✕' : '☰' }}
+        </button>
+      </div>
       <nav>
         <div v-for="g in groups" :key="g.title" class="nav-group">
           <div class="nav-title">{{ g.title }}</div>
