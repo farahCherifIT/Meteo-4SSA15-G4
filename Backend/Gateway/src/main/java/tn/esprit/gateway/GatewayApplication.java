@@ -18,9 +18,26 @@ public class GatewayApplication {
     public RouteLocator gatewayRoutes(RouteLocatorBuilder builder) {
         return builder.routes()
                 .route("Station", r -> r.path("/stations/**")
+                        .filters(f -> f.preserveHostHeader())
                         .uri("lb://station-service"))
                 .route("AirQuality", r -> r.path("/api/air-quality/**")
+                        .filters(f -> f.preserveHostHeader())
                         .uri("lb://air-quality-service"))
+                .route("User", r -> r.path("/users/**")
+                        .filters(f -> f.preserveHostHeader())
+                        .uri("lb://user-service"))
+                .route("Forecast", r -> r.path("/forecasts/**")
+                        .filters(f -> f.preserveHostHeader())
+                        .uri("lb://forecast-service"))
+                .route("Measurement", r -> r.path("/measurements/**")
+                        .filters(f -> f.preserveHostHeader())
+                        .uri("lb://measurement-service"))
+                .route("Notification", r -> r.path("/notifications/**")
+                        .filters(f -> f.preserveHostHeader())
+                        .uri("lb://notification-service"))
+                .route("Risque", r -> r.path("/risque/**")
+                        .filters(f -> f.preserveHostHeader())
+                        .uri("lb://risque-service"))
                 .build();
     }
 
