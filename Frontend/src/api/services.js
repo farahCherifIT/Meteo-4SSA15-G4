@@ -33,6 +33,6 @@ export const notificationsApi = {
   remove: (id) => request(`/notifications/${id}`, { method: 'DELETE' }),
 }
 
-// air-quality-service (read only here)
-export const airReadingsApi = { list: () => request('/api/air-quality/measurements') }
-export const pollutantsApi = { list: () => request('/api/air-quality/pollutants') }
+// air-quality-service (CRUD mesures et polluants)
+export const airReadingsApi = crud('/api/air-quality/measurements')
+export const pollutantsApi = crud('/api/air-quality/pollutants')

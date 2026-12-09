@@ -221,6 +221,15 @@ export const airReadings = {
     { key: 'level', label: 'Level', badge: true }, { key: 'pm25', label: 'PM2.5' }, { key: 'pm10', label: 'PM10' },
     { key: 'no2', label: 'NO2' }, { key: 'o3', label: 'O3' }, { key: 'measuredAt', label: 'Measured' },
   ],
+  // The level (BON, MOYEN, MAUVAIS...) and the date are computed by air-quality-service.
+  fields: [
+    { key: 'city', label: 'City (same name as in Cities, for the AQI > 150 alert)', type: 'text', required: true, placeholder: 'Tunis' },
+    { key: 'aqi', label: 'AQI (0..500)', type: 'number', step: 1, required: true },
+    { key: 'pm25', label: 'PM2.5 (ug/m3)', type: 'number', step: 'any', default: 0 },
+    { key: 'pm10', label: 'PM10 (ug/m3)', type: 'number', step: 'any', default: 0 },
+    { key: 'no2', label: 'NO2 (ug/m3)', type: 'number', step: 'any', default: 0 },
+    { key: 'o3', label: 'O3 (ug/m3)', type: 'number', step: 'any', default: 0 },
+  ],
 }
 
 export const pollutants = {
@@ -229,5 +238,12 @@ export const pollutants = {
     { key: 'id', label: 'ID' }, { key: 'code', label: 'Code' }, { key: 'name', label: 'Name' },
     { key: 'unit', label: 'Unit' }, { key: 'alertThreshold', label: 'Alert threshold' },
     { key: 'description', label: 'Description' },
+  ],
+  fields: [
+    { key: 'code', label: 'Code (unique)', type: 'text', required: true, placeholder: 'SO2' },
+    { key: 'name', label: 'Name', type: 'text', required: true },
+    { key: 'unit', label: 'Unit', type: 'text', default: 'ug/m3' },
+    { key: 'alertThreshold', label: 'Alert threshold', type: 'number', step: 'any', default: 0 },
+    { key: 'description', label: 'Description', type: 'text' },
   ],
 }
