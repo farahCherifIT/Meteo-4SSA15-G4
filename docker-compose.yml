@@ -1,0 +1,73 @@
+# Infrastructure only (databases + RabbitMQ). The Spring / NestJS services and the
+# frontend still run locally (see README.md). Same ports and credentials as application.properties.
+#
+#   docker compose up -d      start
+#   docker compose down       stop (data kept)
+#   docker compose down -v    stop and wipe the data
+#
+# If PostgreSQL, MySQL (XAMPP), MongoDB or RabbitMQ are already running locally,
+# stop them first or the ports below will conflict.
+name: gestion-meteo
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: meteo-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # creates station_db and risque_db on first start
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql:
+    image: mysql:8
+    container_name: meteo-mysql
+    environment:
+      # root with an empty password, like XAMPP (userdb and airqualitydb are created by the services)
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    container_name: meteo-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: meteo-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # management UI, guest / guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  postgres-data:
+  mysql-data:
+  mongo-data:
+  rabbitmq-data:

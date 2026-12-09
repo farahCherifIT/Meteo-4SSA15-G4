@@ -1,0 +1,2 @@
+CREATE DATABASE station_db;
+CREATE DATABASE risque_db;
