@@ -1,5 +1,6 @@
 package com.meteo.user_service.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -40,4 +41,18 @@ public class User {
 
     private Boolean enabled;
     private LocalDateTime createdAt;
+
+    // ---------- Authentification (jamais renvoye dans le JSON) ----------
+    /** Mot de passe chiffre avec BCrypt. */
+    @JsonIgnore
+    private String password;
+
+    /** Code de reinitialisation du mot de passe (mot de passe oublie). */
+    @JsonIgnore
+    private String resetCode;
+
+    @JsonIgnore
+    private LocalDateTime resetCodeExpiresAt;
+
+    private LocalDateTime lastLoginAt;
 }

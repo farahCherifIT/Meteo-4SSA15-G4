@@ -15,6 +15,15 @@ export const usersApi = {
   removeFavorite: (id, favoriteId) => request(`/users/${id}/favorites/${favoriteId}`, { method: 'DELETE' }),
 }
 
+// user-service : authentication
+export const authApi = {
+  login: (email, password) => request('/users/auth/login', { method: 'POST', body: { email, password } }),
+  register: (body) => request('/users/auth/register', { method: 'POST', body }),
+  forgotPassword: (email) => request('/users/auth/forgot-password', { method: 'POST', body: { email } }),
+  resetPassword: (body) => request('/users/auth/reset-password', { method: 'POST', body }),
+  changePassword: (id, body) => request(`/users/${id}/password`, { method: 'PUT', body }),
+}
+
 // forecast-service, measurement-service
 export const forecastsApi = crud('/forecasts')
 export const measurementsApi = crud('/measurements')
@@ -36,3 +45,4 @@ export const notificationsApi = {
 // air-quality-service (CRUD mesures et polluants)
 export const airReadingsApi = crud('/api/air-quality/measurements')
 export const pollutantsApi = crud('/api/air-quality/pollutants')
+export const airByCity = (city) => request(`/api/air-quality/measurements/city/${encodeURIComponent(city)}`)

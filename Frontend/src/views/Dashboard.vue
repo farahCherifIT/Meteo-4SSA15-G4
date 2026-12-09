@@ -10,15 +10,15 @@ const activeRisks = ref([])
 const loading = ref(true)
 
 const sources = [
-  { label: 'Cities', to: '/cities', api: citiesApi },
-  { label: 'Stations', to: '/stations', api: stationsApi },
-  { label: 'Sensors', to: '/sensors', api: sensorsApi },
-  { label: 'Measurements', to: '/measurements', api: measurementsApi },
-  { label: 'Forecasts', to: '/forecasts', api: forecastsApi },
-  { label: 'Risk rules', to: '/rules', api: rulesApi },
-  { label: 'Risks', to: '/risks', api: risksApi },
-  { label: 'Users', to: '/users', api: usersApi },
-  { label: 'Notifications', to: '/notifications', api: notificationsApi },
+  { label: 'Cities', to: '/cities', api: citiesApi, icon: '🏙️' },
+  { label: 'Stations', to: '/stations', api: stationsApi, icon: '📡' },
+  { label: 'Sensors', to: '/sensors', api: sensorsApi, icon: '🌡️' },
+  { label: 'Measurements', to: '/measurements', api: measurementsApi, icon: '📈' },
+  { label: 'Forecasts', to: '/forecasts', api: forecastsApi, icon: '🌤️' },
+  { label: 'Risk rules', to: '/rules', api: rulesApi, icon: '📏' },
+  { label: 'Risks', to: '/risks', api: risksApi, icon: '⚠️' },
+  { label: 'Users', to: '/users', api: usersApi, icon: '👥' },
+  { label: 'Notifications', to: '/notifications', api: notificationsApi, icon: '🔔' },
 ]
 
 onMounted(async () => {
@@ -40,6 +40,7 @@ onMounted(async () => {
     <p v-if="loading" class="muted">Loading...</p>
     <div class="cards">
       <RouterLink v-for="c in cards" :key="c.label" :to="c.to" class="stat" :class="{ down: c.count === null }">
+        <span class="stat-icon">{{ c.icon }}</span>
         <span class="stat-value">{{ c.count === null ? '!' : c.count }}</span>
         <span class="stat-label">{{ c.label }}</span>
         <span v-if="c.error" class="stat-error">{{ c.error }}</span>
