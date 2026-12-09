@@ -49,6 +49,12 @@
             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
         </dependency>
 
+        <!-- Atelier RabbitMQ : Spring AMQP, communication avec RabbitMQ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
+
         <!-- TP Actuator : observabilite (health, info, metrics, loggers) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
