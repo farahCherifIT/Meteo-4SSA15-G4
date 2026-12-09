@@ -1,6 +1,7 @@
 package com.meteo.airquality.service;
 
 import com.meteo.airquality.entity.AirQualityMeasurement;
+import com.meteo.airquality.events.AirQualityEventPublisher;
 import com.meteo.airquality.repository.AirQualityMeasurementRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,9 +13,12 @@ import java.util.List;
 public class AirQualityMeasurementService {
 
     private final AirQualityMeasurementRepository repository;
+    private final AirQualityEventPublisher publisher;
 
-    public AirQualityMeasurementService(AirQualityMeasurementRepository repository) {
+    public AirQualityMeasurementService(AirQualityMeasurementRepository repository,
+                                        AirQualityEventPublisher publisher) {
         this.repository = repository;
+        this.publisher = publisher;
     }
 
     public List<AirQualityMeasurement> findAll() {
@@ -33,7 +37,9 @@ public class AirQualityMeasurementService {
 
     public AirQualityMeasurement create(AirQualityMeasurement measurement) {
         measurement.setId(null);
-        return repository.save(measurement);
+        AirQualityMeasurement saved = repository.save(measurement);
+        publisher.publishIfDegraded(saved);
+        return saved;
     }
 
     public AirQualityMeasurement update(Long id, AirQualityMeasurement data) {
@@ -47,7 +53,9 @@ public class AirQualityMeasurementService {
         if (data.getMeasuredAt() != null) {
             existing.setMeasuredAt(data.getMeasuredAt());
         }
-        return repository.save(existing);
+        AirQualityMeasurement saved = repository.save(existing);
+        publisher.publishIfDegraded(saved);
+        return saved;
     }
 
     public void delete(Long id) {
