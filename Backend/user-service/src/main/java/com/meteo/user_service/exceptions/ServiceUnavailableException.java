@@ -1,0 +1,7 @@
+package com.meteo.user_service.exceptions;
+
+public class ServiceUnavailableException extends RuntimeException {
+    public ServiceUnavailableException(String message) {
+        super(message);
+    }
+}

@@ -1,0 +1,22 @@
+Test load balancing (Random) - 20 requetes GET http://localhost:8085/api/air-quality/hello
+
+requete  1 -> port 8087
+requete  2 -> port 8087
+requete  3 -> port 8087
+requete  4 -> port 8097
+requete  5 -> port 8097
+requete  6 -> port 8087
+requete  7 -> port 8097
+requete  8 -> port 8097
+requete  9 -> port 8087
+requete 10 -> port 8097
+requete 11 -> port 8097
+requete 12 -> port 8087
+requete 13 -> port 8097
+requete 14 -> port 8087
+requete 15 -> port 8087
+requete 16 -> port 8097
+requete 17 -> port 8087
+requete 18 -> port 8097
+requete 19 -> port 8087
+requete 20 -> port 8087
