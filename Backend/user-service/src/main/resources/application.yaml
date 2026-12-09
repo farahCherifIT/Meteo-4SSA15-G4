@@ -1,3 +1,58 @@
 spring:
   application:
     name: user-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/userdb?createDatabaseIfNotExist=true
+    username: root
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+server:
+  port: 8083
+  forward-headers-strategy: framework
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://admin:admin123@localhost:8761/eureka
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: user-service
+    version: 1.0.0
+    description: Microservice de gestion des utilisateurs
+    team: Meteo-4SSA15-G4
+
+springdoc:
+  api-docs:
+    path: /users/v3/api-docs
+
+spring.cloud.openfeign.client.config.default.connect-timeout: 2000
+spring.cloud.openfeign.client.config.default.read-timeout: 5000
+
+# RabbitMQ
+spring.rabbitmq.host: localhost
+spring.rabbitmq.port: 5672
+spring.rabbitmq.username: guest
+spring.rabbitmq.password: guest
