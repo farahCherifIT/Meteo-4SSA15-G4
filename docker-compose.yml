@@ -1,15 +1,32 @@
-# Infrastructure only (databases + RabbitMQ). The Spring / NestJS services and the
-# frontend still run locally (see README.md). Same ports and credentials as application.properties.
+# Whole platform in Docker: databases, RabbitMQ, Eureka, Gateway, all the services and the frontend.
 #
-#   docker compose up -d      start
-#   docker compose down       stop (data kept)
-#   docker compose down -v    stop and wipe the data
+#   docker compose up -d --build   build the images and start EVERYTHING (first time: ~10 min)
+#   docker compose up -d           start everything again (images already built)
+#   docker compose down            stop (data kept)
+#   docker compose down -v         stop and wipe the data
 #
-# If PostgreSQL, MySQL (XAMPP), MongoDB or RabbitMQ are already running locally,
-# stop them first or the ports below will conflict.
+# The databases and RabbitMQ are published on other PC ports (5433, 3307, 27018, 5673, 15673)
+# so they do not clash with local installs. Stop the services started with
+# mvnw / npm first (ports 8081-8089, 8761, 5173).
+#
+# Inside Docker the services reach each other by container name (postgres, eureka, ...),
+# not localhost: the environment variables below override application.properties.
 name: gestion-meteo
 
+# Settings shared by every Spring service
+x-spring: &spring
+  restart: on-failure
+  depends_on:
+    eureka:
+      condition: service_started
+    rabbitmq:
+      condition: service_healthy
+
+# eureka.client.service-url.defaultZone (key with a capital letter: given as JSON)
+x-eureka-json: &eureka-json '{"eureka":{"client":{"service-url":{"defaultZone":"http://admin:admin123@eureka:8761/eureka"}}}}'
+
 services:
+  # ---------------- Infrastructure ----------------
   postgres:
     image: postgres:16
     container_name: meteo-postgres
@@ -17,7 +34,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: root
     ports:
-      - "5432:5432"
+      - "5433:5432"     # 5433 on the PC (a local PostgreSQL may use 5432)
     volumes:
       - postgres-data:/var/lib/postgresql/data
       # creates station_db and risque_db on first start
@@ -35,7 +52,7 @@ services:
       # root with an empty password, like XAMPP (userdb and airqualitydb are created by the services)
       MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
     ports:
-      - "3306:3306"
+      - "3307:3306"     # 3307 on the PC (XAMPP may use 3306)
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
@@ -48,16 +65,21 @@ services:
     image: mongo:7
     container_name: meteo-mongo
     ports:
-      - "27017:27017"
+      - "27018:27017"   # 27018 on the PC (a local MongoDB may use 27017)
     volumes:
       - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   rabbitmq:
     image: rabbitmq:4-management
     container_name: meteo-rabbitmq
     ports:
-      - "5672:5672"
-      - "15672:15672"   # management UI, guest / guest
+      - "5673:5672"     # 5673 on the PC (a local RabbitMQ may use 5672)
+      - "15673:15672"   # management UI on http://localhost:15673, guest / guest
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
@@ -65,6 +87,147 @@ services:
       interval: 15s
       timeout: 10s
       retries: 5
+
+  # ---------------- Discovery and Gateway ----------------
+  eureka:
+    build: ./Backend/eureka
+    container_name: meteo-eureka
+    restart: on-failure
+    ports:
+      - "8761:8761"
+
+  gateway:
+    <<: *spring
+    build: ./Backend/Gateway
+    container_name: meteo-gateway
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_APPLICATION_JSON: *eureka-json
+      EUREKA_INSTANCE_IPADDRESS: gateway
+
+  # ---------------- Business services ----------------
+  station-service:
+    <<: *spring
+    build: ./Backend/station-service
+    container_name: meteo-station-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      eureka: { condition: service_started }
+      postgres: { condition: service_healthy }
+    environment:
+      SPRING_APPLICATION_JSON: *eureka-json
+      EUREKA_INSTANCE_IPADDRESS: station-service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/station_db
+
+  user-service:
+    <<: *spring
+    build: ./Backend/user-service
+    container_name: meteo-user-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      eureka: { condition: service_started }
+      mysql: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    environment:
+      SPRING_APPLICATION_JSON: *eureka-json
+      EUREKA_INSTANCE_IPADDRESS: user-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/userdb?createDatabaseIfNotExist=true
+      SPRING_RABBITMQ_HOST: rabbitmq
+
+  forecast-service:
+    <<: *spring
+    build: ./Backend/Forcast
+    container_name: meteo-forecast-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      eureka: { condition: service_started }
+    environment:
+      SPRING_APPLICATION_JSON: *eureka-json
+      EUREKA_INSTANCE_IPADDRESS: forecast-service
+
+  measurement-service:
+    <<: *spring
+    build: ./Backend/measurement-service
+    container_name: meteo-measurement-service
+    ports:
+      - "8086:8086"
+    depends_on:
+      eureka: { condition: service_started }
+      mongo: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    environment:
+      SPRING_APPLICATION_JSON: *eureka-json
+      EUREKA_INSTANCE_IPADDRESS: measurement-service
+      # old (Boot 3) and new (Boot 4) property names
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/measurement_db
+      SPRING_MONGODB_URI: mongodb://mongo:27017/measurement_db
+      SPRING_RABBITMQ_HOST: rabbitmq
+
+  air-quality-service:
+    <<: *spring
+    build: ./Backend/air-quality-service
+    container_name: meteo-air-quality-service
+    ports:
+      - "8087:8087"
+    depends_on:
+      eureka: { condition: service_started }
+      mysql: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    environment:
+      EUREKA_URL: http://admin:admin123@eureka:8761/eureka
+      EUREKA_INSTANCE_IPADDRESS: air-quality-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/airqualitydb?createDatabaseIfNotExist=true
+      SPRING_RABBITMQ_HOST: rabbitmq
+
+  risque-service:
+    <<: *spring
+    build: ./Backend/risque-service
+    container_name: meteo-risque-service
+    ports:
+      - "8088:8088"
+    depends_on:
+      eureka: { condition: service_started }
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    environment:
+      SPRING_APPLICATION_JSON: *eureka-json
+      EUREKA_INSTANCE_IPADDRESS: risque-service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/risque_db
+      SPRING_RABBITMQ_HOST: rabbitmq
+
+  notification-service:
+    build: ./Backend/notification-service
+    container_name: meteo-notification-service
+    restart: on-failure
+    ports:
+      - "8089:8089"
+    depends_on:
+      eureka: { condition: service_started }
+      mongo: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    environment:
+      INSTANCE_HOST: notification-service
+      MONGO_URI: mongodb://mongo:27017/notification_db
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      EUREKA_HOST: eureka
+
+  # ---------------- Frontend ----------------
+  frontend:
+    build:
+      context: ./Frontend
+      args:
+        # called by the browser, so localhost (port published by the gateway)
+        VITE_API_URL: http://localhost:8085
+    container_name: meteo-frontend
+    restart: on-failure
+    ports:
+      - "5173:80"
+    depends_on:
+      - gateway
 
 volumes:
   postgres-data:

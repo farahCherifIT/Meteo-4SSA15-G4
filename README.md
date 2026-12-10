@@ -57,7 +57,7 @@ risque-service evaluates each measurement against its active rules and keeps one
 
 ## Start order
 
-1. Start PostgreSQL, MySQL, MongoDB, RabbitMQ: either your local installs, or `docker compose up -d` (see `docker-compose.yml`; stop local instances first, the ports are the same).
+1. Start PostgreSQL, MySQL, MongoDB, RabbitMQ (local installs), or run everything in Docker (see "Run everything with Docker" below).
 2. `Backend/eureka` (8761), then `Backend/Gateway` (8085).
 3. The business services, in any order: station, user, Forcast, measurement-service, air-quality-service, risque-service.
 4. Notification service:
@@ -76,12 +76,35 @@ risque-service evaluates each measurement against its active rules and keeps one
 
 Each Spring service: `cd Backend/<service>; ./mvnw spring-boot:run`.
 
+## Run everything with Docker
+
+`docker-compose.yml` starts the whole platform: the 4 databases / RabbitMQ, Eureka, the Gateway,
+every service and the frontend (served by nginx on 5173). The Spring images copy the jar built on
+the PC, so build the jars first:
+
+```
+cd Backend/<service>; ./mvnw -DskipTests clean package     # for each Spring service
+docker compose up -d --build
+```
+
+Inside Docker the services reach each other by container name; `docker-compose.yml` overrides the
+`localhost` settings with environment variables. The databases and RabbitMQ are published on other
+PC ports (PostgreSQL 5433, MySQL 3307, MongoDB 27018, RabbitMQ 5673 / UI 15673) so they do not clash
+with local installs. Stop the services started with mvnw / npm first (ports 8081-8089, 8761, 5173).
+
+## Sample data
+
+`node docker/remplir-donnees.mjs` adds 10 examples to every service through the Gateway (cities,
+stations, sensors, users with preferences and favorites, forecasts, risk rules, measurements, air
+quality, pollutants, risks). It can be run again: existing items are skipped. Notifications are
+created by the RabbitMQ events.
+
 ## Quick checks
 
 - Eureka dashboard: http://localhost:8761 (admin / admin123) - all services UP
 - Gateway Swagger UI: http://localhost:8085/swagger-ui.html
 - Health: `http://localhost:<port>/actuator/health` (notification-service: `/health`)
-- RabbitMQ UI: http://localhost:15672
+- RabbitMQ UI: http://localhost:15672 (Docker: http://localhost:15673)
 
 ## End-to-end scenario
 

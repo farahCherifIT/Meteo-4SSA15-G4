@@ -1,7 +1,8 @@
 /** Settings, overridable with environment variables. */
 export const config = {
   appName: 'notification-service',
-  host: '127.0.0.1',
+  // Address registered in Eureka (the container name under Docker)
+  host: process.env.INSTANCE_HOST ?? '127.0.0.1',
   port: Number(process.env.PORT ?? 8089),
   mongoUri:
     process.env.MONGO_URI ?? 'mongodb://localhost:27017/notification_db',
