@@ -44,8 +44,11 @@ Services reference each other only by id (`cityId`, `stationId`, `userId`, `risk
 | MeasurementCreatedEvent | `measurementCreatedQueue` | measurement-service | risque-service |
 | RiskDetectedEvent | `riskDetectedQueue` | risque-service | notification-service |
 | AirQualityDegradedEvent | `airQualityDegradedQueue` | air-quality-service (AQI above 150) | notification-service |
+| CityDeletedEvent | `cityDeletedQueue` | station-service (city deleted) | forecast-service (deletes the forecasts of that city) |
+| SevereForecastEvent | `severeForecastQueue` | forecast-service (STORMY / SNOWY, max >= 40 C, min <= 0 C, rain >= 80 %, wind >= 70) | notification-service |
 
 risque-service evaluates each measurement against its active rules and keeps one ACTIVE risk per rule and city.
+forecast-service is both a consumer (CityDeletedEvent) and a producer (SevereForecastEvent), like risque-service.
 
 ## Prerequisites
 
@@ -98,6 +101,13 @@ with local installs. Stop the services started with mvnw / npm first (ports 8081
 stations, sensors, users with preferences and favorites, forecasts, risk rules, measurements, air
 quality, pollutants, risks). It can be run again: existing items are skipped. Notifications are
 created by the RabbitMQ events.
+
+## RabbitMQ end-to-end test
+
+`node docker/tester-rabbitmq.mjs` checks every producer / consumer role: it creates a test city,
+a subscribed user and a risk rule, triggers each of the 6 events, checks that the consumer reacted
+(risk created, notification received, forecasts deleted) and prints how many messages went through
+each queue. It cleans up after itself and exits with code 1 if a check fails.
 
 ## Quick checks
 

@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.station_service.dto.CityRequest;
 import tn.esprit.station_service.entities.City;
+import tn.esprit.station_service.events.CityEventPublisher;
 import tn.esprit.station_service.exceptions.ConflictException;
 import tn.esprit.station_service.exceptions.ResourceNotFoundException;
 import tn.esprit.station_service.repositories.CityRepository;
@@ -17,6 +18,7 @@ public class CityService {
 
     private final CityRepository cityRepository;
     private final StationRepository stationRepository;
+    private final CityEventPublisher cityEventPublisher;
 
     public List<City> findAll() {
         return cityRepository.findAll();
@@ -41,6 +43,8 @@ public class CityService {
             throw new ConflictException("City " + id + " still has stations");
         }
         cityRepository.delete(city);
+        // Asynchronous: forecast-service removes the forecasts of this city
+        cityEventPublisher.publishCityDeleted(city);
     }
 
     private City apply(City city, CityRequest r) {

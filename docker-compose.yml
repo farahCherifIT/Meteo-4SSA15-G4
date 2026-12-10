@@ -116,10 +116,12 @@ services:
     depends_on:
       eureka: { condition: service_started }
       postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
     environment:
       SPRING_APPLICATION_JSON: *eureka-json
       EUREKA_INSTANCE_IPADDRESS: station-service
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/station_db
+      SPRING_RABBITMQ_HOST: rabbitmq
 
   user-service:
     <<: *spring
@@ -145,9 +147,11 @@ services:
       - "8084:8084"
     depends_on:
       eureka: { condition: service_started }
+      rabbitmq: { condition: service_healthy }
     environment:
       SPRING_APPLICATION_JSON: *eureka-json
       EUREKA_INSTANCE_IPADDRESS: forecast-service
+      SPRING_RABBITMQ_HOST: rabbitmq
 
   measurement-service:
     <<: *spring

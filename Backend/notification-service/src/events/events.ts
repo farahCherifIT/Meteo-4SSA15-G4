@@ -24,3 +24,13 @@ export interface AirQualityDegradedEvent {
   message?: string;
   measuredAt?: string;
 }
+
+/** Published by forecast-service when a forecast announces dangerous weather. */
+export interface SevereForecastEvent {
+  forecastId: number;
+  cityId: number;
+  forecastDate: string;
+  condition: string;
+  level: string;
+  message: string;
+}

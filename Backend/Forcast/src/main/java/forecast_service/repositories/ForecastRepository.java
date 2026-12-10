@@ -13,4 +13,7 @@ public interface ForecastRepository extends JpaRepository<Forecast, Long> {
     List<Forecast> findByForecastDate(LocalDate forecastDate);
 
     List<Forecast> findByCityIdAndForecastDate(Long cityId, LocalDate forecastDate);
+
+    /** Used when station-service announces that a city was deleted. */
+    long deleteByCityId(Long cityId);
 }

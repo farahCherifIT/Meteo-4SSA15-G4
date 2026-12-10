@@ -2,6 +2,7 @@ package forecast_service.services;
 
 import forecast_service.dto.ForecastRequest;
 import forecast_service.entities.Forecast;
+import forecast_service.events.ForecastEventPublisher;
 import forecast_service.exceptions.ResourceNotFoundException;
 import forecast_service.repositories.ForecastRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ public class ForecastService {
 
     private final ForecastRepository forecastRepository;
     private final ReferenceChecker references;
+    private final ForecastEventPublisher eventPublisher;
 
     public List<Forecast> findAll(Long cityId, LocalDate date) {
         if (cityId != null && date != null) {
@@ -38,7 +40,10 @@ public class ForecastService {
 
     public Forecast create(ForecastRequest request) {
         references.requireCity(request.cityId());
-        return forecastRepository.save(apply(new Forecast(), request));
+        Forecast saved = forecastRepository.save(apply(new Forecast(), request));
+        // Asynchronous: notification-service warns the subscribers if the weather is dangerous
+        eventPublisher.publishIfSevere(saved);
+        return saved;
     }
 
     public Forecast update(Long id, ForecastRequest request) {

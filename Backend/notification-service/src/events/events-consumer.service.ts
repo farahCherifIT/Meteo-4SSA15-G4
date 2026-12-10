@@ -11,10 +11,11 @@ import { UsersClient } from '../users/users-client.service.js';
 import {
   AirQualityDegradedEvent,
   RiskDetectedEvent,
+  SevereForecastEvent,
   UserCreatedEvent,
 } from './events.js';
 
-/** Consumes the three events addressed to notification-service (RabbitMQ). */
+/** Consumes the four events addressed to notification-service (RabbitMQ). */
 @Injectable()
 export class EventsConsumer implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(EventsConsumer.name);
@@ -68,10 +69,13 @@ export class EventsConsumer implements OnModuleInit, OnModuleDestroy {
         QUEUES.airQualityDegraded,
         (e: AirQualityDegradedEvent) => this.onAirQualityDegraded(e),
       );
+      await this.listen(channel, QUEUES.severeForecast, (e: SevereForecastEvent) =>
+        this.onSevereForecast(e),
+      );
 
       this.connection = connection;
       this.connected = true;
-      this.logger.log('Connected to RabbitMQ, listening on 3 queues');
+      this.logger.log('Connected to RabbitMQ, listening on 4 queues');
       const onDown = () => {
         if (this.connected) {
           this.connected = false;
@@ -163,6 +167,19 @@ export class EventsConsumer implements OnModuleInit, OnModuleDestroy {
         type: NotificationType.AIR_QUALITY_DEGRADED,
         channel: NotificationChannel.PUSH,
         message: `Air quality alert for city ${event.cityId}: ${details}`,
+      });
+    }
+  }
+
+  /** forecast-service announced dangerous weather: warn the city's subscribers in advance. */
+  private async onSevereForecast(event: SevereForecastEvent): Promise<void> {
+    const recipients = await this.users.findSubscribersByCity(event.cityId);
+    for (const user of recipients) {
+      await this.notifications.create({
+        userId: user.id,
+        type: NotificationType.SEVERE_FORECAST,
+        channel: NotificationChannel.PUSH,
+        message: `[${event.level}] ${event.condition}: ${event.message}`,
       });
     }
   }

@@ -24,4 +24,5 @@ export const QUEUES = {
   userCreated: 'userCreatedQueue',
   riskDetected: 'riskDetectedQueue',
   airQualityDegraded: 'airQualityDegradedQueue',
+  severeForecast: 'severeForecastQueue',
 };
